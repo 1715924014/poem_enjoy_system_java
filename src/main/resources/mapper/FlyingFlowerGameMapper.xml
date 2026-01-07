@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.poetry.forum.mapper.FlyingFlowerGameMapper">
+
+    <select id="selectByRoomCode" resultType="com.poetry.forum.entity.FlyingFlowerGame">
+        SELECT * FROM flying_flower_game
+        WHERE room_code = #{roomCode}
+        LIMIT 1
+    </select>
+
+    <update id="updateLastActionTime">
+        UPDATE flying_flower_game
+        SET last_action_time = NOW()
+        WHERE id = #{gameId}
+    </update>
+
+    <select id="selectPlayersByGameId" resultType="com.poetry.forum.entity.FlyingFlowerPlayer">
+        SELECT * FROM flying_flower_player
+        WHERE game_id = #{gameId}
+        ORDER BY turn_order
+    </select>
+
+    <select id="selectUserGamesOrderByTime" resultType="com.poetry.forum.entity.FlyingFlowerGame">
+        SELECT g.* FROM flying_flower_game g
+        INNER JOIN flying_flower_player p ON g.id = p.game_id
+        WHERE p.user_id = #{userId}
+        ORDER BY g.created_at DESC
+    </select>
+
+</mapper>

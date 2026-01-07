@@ -1,0 +1,104 @@
+# ============================================================
+# Spring Boot Actuator 配置
+# ============================================================
+
+management:
+  endpoints:
+    web:
+      # 启用所有监控端点
+      base-path: /actuator
+      exposure:
+        # 暴露所有端点（生产环境应限制为 health,info,metrics）
+        include: health,info,metrics,prometheus,env,loggers,threaddump,heapdump
+        # 排除敏感端点
+        exclude: shutdown,beans,configprops,mappings,env
+
+  endpoint:
+    health:
+      # 显示详细健康信息
+      show-details: when-authorized
+      show-components: when-authorized
+
+    # 禁用shutdown端点（安全考虑）
+    shutdown:
+      enabled: false
+
+  health:
+    # 默认健康检查
+    defaults:
+      enabled: true
+
+    # Redis健康检查
+    redis:
+      enabled: true
+
+    # 数据库健康检查
+    db:
+      enabled: true
+
+    # 磁盘空间检查
+    diskspace:
+      enabled: true
+      threshold: 10MB
+
+  metrics:
+    # 启用所有指标
+    enable:
+      all: true
+
+    # 导出 Prometheus 格式指标
+    export:
+      prometheus:
+        enabled: true
+
+    # JVM 指标
+    jvm:
+      enabled: true
+
+    # Web 指标
+    web:
+      client:
+        request:
+          autotime:
+            enabled: true
+      server:
+        request:
+          autotime:
+            enabled: true
+
+    # 应用指标
+    application:
+      enabled: true
+
+  info:
+    # 启用环境信息
+    env:
+      enabled: true
+
+    # 启用Git信息（需要在pom.xml配置git-commit-id-plugin）
+    git:
+      enabled: true
+
+    # 启用Java信息
+    java:
+      enabled: true
+
+    # 启用操作系统信息
+    os:
+      enabled: true
+
+# 应用信息配置
+info:
+  app:
+    name: Poetry Forum System
+    description: 诗词赏析平台后端系统
+    version: 1.0.0
+    encoding: UTF-8
+    java:
+      version: 1.8
+
+  team:
+    name: Poetry Forum Team
+
+  contact:
+    email: support@poetry-forum.com

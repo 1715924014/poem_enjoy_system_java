@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.poetry.forum.mapper.WorkMapper">
+
+    <!-- 增加浏览数 -->
+    <update id="incrementViewCount">
+        UPDATE work
+        SET view_count = view_count + 1
+        WHERE id = #{workId}
+    </update>
+
+    <!-- 查询用户已发布作品数 -->
+    <select id="countPublishedWorks" resultType="int">
+        SELECT COUNT(*)
+        FROM work
+        WHERE user_id = #{userId}
+          AND status = 'published'
+    </select>
+
+</mapper>

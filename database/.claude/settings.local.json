@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//d/IdeaPlace/poem_enjoy_system_java/**)",
+      "Read(//d/IdeaPlace/poem_enjoy_system_java/requirement/**)",
+      "Bash(mysql:*)",
+      "Bash(find:*)",
+      "Bash(mvn spring-boot:run:*)",
+      "Bash(mvn clean compile spring-boot:run:*)",
+      "Bash(netstat:*)",
+      "Bash(findstr:*)",
+      "Bash(mvn clean compile:*)",
+      "Bash(test_forum_apis.bat:*)",
+      "Bash(curl:*)",
+      "Bash(python:*)",
+      "Bash(cat:*)",
+      "Bash(taskkill:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

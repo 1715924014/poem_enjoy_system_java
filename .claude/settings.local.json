@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mvn clean compile:*)",
+      "Bash(mvn spring-boot:run:*)",
+      "Bash(mysql:*)",
+      "Bash(test_day8_apis.bat:*)",
+      "Bash(curl:*)",
+      "Bash(timeout:*)",
+      "Bash(netstat:*)",
+      "Bash(findstr:*)",
+      "Bash(taskkill:*)",
+      "Bash(mvn compile:*)",
+      "Bash(test_day9_features:*)",
+      "Bash(test_apis.bat)",
+      "Bash(dir:*)",
+      "Read(//d/PyWorkspace/v0-poetry-forum-frontend/components/**)",
+      "Read(//d/PyWorkspace/v0-poetry-forum-frontend/services/**)",
+      "Read(//d/PyWorkspace/v0-poetry-forum-frontend/lib/**)",
+      "Bash(find:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

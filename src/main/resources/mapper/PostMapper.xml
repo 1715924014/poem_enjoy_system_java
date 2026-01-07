@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.poetry.forum.mapper.PostMapper">
+
+    <!-- 增加浏览数 -->
+    <update id="incrementViewCount">
+        UPDATE post
+        SET view_count = view_count + 1
+        WHERE id = #{postId} AND status = 1
+    </update>
+
+    <!-- 增加点赞数 -->
+    <update id="incrementLikeCount">
+        UPDATE post
+        SET like_count = like_count + 1
+        WHERE id = #{postId} AND status = 1
+    </update>
+
+    <!-- 减少点赞数 -->
+    <update id="decrementLikeCount">
+        UPDATE post
+        SET like_count = GREATEST(like_count - 1, 0)
+        WHERE id = #{postId} AND status = 1
+    </update>
+
+    <!-- 更新最后评论时间 -->
+    <update id="updateLastCommentAt">
+        UPDATE post
+        SET last_comment_at = #{lastCommentAt}
+        WHERE id = #{postId}
+    </update>
+
+    <!-- 减少评论数 -->
+    <update id="decrementCommentCount">
+        UPDATE post
+        SET comment_count = GREATEST(comment_count - #{count}, 0)
+        WHERE id = #{postId} AND status = 1
+    </update>
+
+</mapper>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>作品API调试</title>
+    <style>
+        body { font-family: monospace; padding: 20px; background: #1e1e1e; color: #d4d4d4; }
+        .section { margin: 20px 0; padding: 15px; background: #252526; border-radius: 5px; }
+        button { padding: 10px 20px; margin: 5px; background: #007acc; color: white; border: none; border-radius: 3px; cursor: pointer; }
+        button:hover { background: #005a9e; }
+        pre { background: #1e1e1e; padding: 10px; border-radius: 3px; overflow-x: auto; }
+        .success { color: #4ec9b0; }
+        .error { color: #f48771; }
+    </style>
+</head>
+<body>
+    <h1>作品模块API调试工具</h1>
+
+    <div class="section">
+        <h3>1. 登录</h3>
+        <button onclick="login()">登录并获取Token</button>
+        <pre id="login-result">点击按钮登录...</pre>
+    </div>
+
+    <div class="section">
+        <h3>2. 创建作品</h3>
+        <button onclick="createWork()">创建测试作品</button>
+        <pre id="create-result">点击按钮创建作品...</pre>
+    </div>
+
+    <div class="section">
+        <h3>3. 获取我的作品列表</h3>
+        <button onclick="getMyWorks('all')">获取全部作品</button>
+        <button onclick="getMyWorks('published')">获取已发布</button>
+        <button onclick="getMyWorks('draft')">获取草稿</button>
+        <pre id="list-result">点击按钮获取作品列表...</pre>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8080/api';
+        let token = '';
+
+        async function login() {
+            const result = document.getElementById('login-result');
+            try {
+                result.textContent = '发送验证码...';
+
+                // 发送验证码
+                await fetch(`${API_BASE}/auth/send-sms`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone: '13800138000', type: 'login' })
+                });
+
+                result.textContent = '验证码已发送，登录中...';
+
+                // 登录
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone: '13800138000', code: '123456' })
+                });
+
+                const data = await response.json();
+                if (data.code === 200 && data.data.token) {
+                    token = data.data.token;
+                    result.innerHTML = `<span class="success">登录成功!</span>\nToken: ${token.substring(0, 20)}...`;
+                } else {
+                    result.innerHTML = `<span class="error">登录失败: ${JSON.stringify(data, null, 2)}</span>`;
+                }
+            } catch (error) {
+                result.innerHTML = `<span class="error">错误: ${error.message}</span>`;
+            }
+        }
+
+        async function createWork() {
+            const result = document.getElementById('create-result');
+            if (!token) {
+                result.innerHTML = `<span class="error">请先登录!</span>`;
+                return;
+            }
+
+            try {
+                result.textContent = '创建作品中...';
+                const response = await fetch(`${API_BASE}/works`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        title: '测试作品 - ' + new Date().toLocaleString(),
+                        content: '这是测试作品的内容。\n第二行内容。\n第三行内容，用于测试内容预览功能是否正常工作。',
+                        cipai: '水调歌头',
+                        status: 'published'
+                    })
+                });
+
+                const data = await response.json();
+                result.innerHTML = `<span class="${data.code === 200 ? 'success' : 'error'}">${JSON.stringify(data, null, 2)}</span>`;
+            } catch (error) {
+                result.innerHTML = `<span class="error">错误: ${error.message}</span>`;
+            }
+        }
+
+        async function getMyWorks(status) {
+            const result = document.getElementById('list-result');
+            if (!token) {
+                result.innerHTML = `<span class="error">请先登录!</span>`;
+                return;
+            }
+
+            try {
+                result.textContent = `获取作品列表(status=${status})...`;
+                const response = await fetch(`${API_BASE}/works?status=${status}&page=1&pageSize=10`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                const data = await response.json();
+                if (data.code === 200) {
+                    const pageResult = data.data;
+                    result.innerHTML = `<span class="success">获取成功!</span>
+总数: ${pageResult.total}
+当前页: ${pageResult.current}
+每页大小: ${pageResult.size}
+总页数: ${pageResult.pages}
+
+作品列表:
+${JSON.stringify(pageResult.records, null, 2)}`;
+                } else {
+                    result.innerHTML = `<span class="error">获取失败: ${JSON.stringify(data, null, 2)}</span>`;
+                }
+            } catch (error) {
+                result.innerHTML = `<span class="error">错误: ${error.message}</span>`;
+            }
+        }
+    </script>
+</body>
+</html>

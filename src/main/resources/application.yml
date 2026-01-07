@@ -1,0 +1,114 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 10MB
+
+spring:
+  application:
+    name: poetry-forum
+  profiles:
+    active: dev
+
+  # 数据源配置 (请在application-dev.yml中配置真实的数据库连接信息)
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/poetry_society?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: root
+    password: your_mysql_password
+
+  # Redis配置 (请在application-dev.yml中配置真实的Redis连接信息)
+  redis:
+    host: localhost
+    port: 6379
+    password: your_redis_password
+    database: 0
+    timeout: 5000ms
+    lettuce:
+      pool:
+        max-active: 8
+        max-wait: -1ms
+        max-idle: 8
+        min-idle: 0
+
+  # Jackson配置
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
+    default-property-inclusion: non_null
+
+# MyBatis Plus配置
+mybatis-plus:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.poetry.forum.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+# JWT配置
+jwt:
+  secret: poetry-forum-secret-key-must-be-at-least-256-bits-long-for-hs256-algorithm
+  expiration: 86400000  # 24小时(毫秒)
+  refresh-expiration: 604800000  # 7天(毫秒)
+
+# 阿里云OSS配置 (请替换为真实的阿里云密钥)
+aliyun:
+  oss:
+    endpoint: oss-cn-hangzhou.aliyuncs.com
+    access-key-id: YOUR_ALIYUN_ACCESS_KEY_ID
+    access-key-secret: YOUR_ALIYUN_ACCESS_KEY_SECRET
+    bucket-name: poetry-forum
+  sms:
+    access-key-id: YOUR_ALIYUN_ACCESS_KEY_ID
+    access-key-secret: YOUR_ALIYUN_ACCESS_KEY_SECRET
+    sign-name: 雅韵诗社
+    template-code: SMS_123456789
+    enabled: false  # 开发环境不发送真实短信
+
+# 微信小程序配置 (请替换为真实的微信小程序密钥)
+wechat:
+  app-id: YOUR_WECHAT_APP_ID
+  app-secret: YOUR_WECHAT_APP_SECRET
+
+# 日志配置
+logging:
+  level:
+    com.poetry.forum: debug
+    org.springframework.web: info
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# 飞花令AI配置
+feihualing:
+  llm:
+    api-key: YOUR_API_KEY
+    api-url: YOUR_API_URL
+    model: YOUR_MODEL_NAME
+    temperature: 0.7
+    max-retries: 3
+    think-time-min: 2000  # AI最小思考时间(毫秒)
+    think-time-max: 5000  # AI最大思考时间(毫秒)
+  # 积分配置
+  points:
+    win: 100  # 获胜基础积分
+    loss: 10  # 失败基础积分
+    per-round: 10  # 每回合积分
+    bonus-first-blood: 50  # 今日首胜奖励
+    bonus-speed: 20  # 快速获胜奖励(≤5回合)
+
+# 格律助手AI配置 (可选，如果不配置会使用飞花令的AI配置)
+metrical:
+  llm:
+    api-key: ${feihualing.llm.api-key}  # 默认使用飞花令的API Key
+    api-url: ${feihualing.llm.api-url}  # 默认使用飞花令的API URL
+    model: Qwen2.5-14B-Instruct  # 格律检查模型
+    temperature: 0.3  # 较低温度以获得更准确的分析
+    max-retries: 3

@@ -1,0 +1,149 @@
+# ============================================================
+# Poetry Forum System - Docker Compose 配置
+# ============================================================
+# 包含：应用服务、MySQL、Redis
+# ============================================================
+
+version: '3.8'
+
+services:
+  # ---------------------------
+  # MySQL 数据库服务
+  # ---------------------------
+  mysql:
+    image: mysql:8.0
+    container_name: poetry-mysql
+    restart: always
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: poetry_society
+      MYSQL_USER: poetry
+      MYSQL_PASSWORD: poetry123
+      TZ: Asia/Shanghai
+    volumes:
+      # 数据持久化
+      - mysql-data:/var/lib/mysql
+      # 初始化SQL脚本
+      - ./database/init:/docker-entrypoint-initdb.d
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-time-zone=+08:00
+    networks:
+      - poetry-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ---------------------------
+  # Redis 缓存服务
+  # ---------------------------
+  redis:
+    image: redis:7-alpine
+    container_name: poetry-redis
+    restart: always
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes --requirepass redis123
+    volumes:
+      # Redis持久化数据
+      - redis-data:/data
+    networks:
+      - poetry-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "redis123", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  # ---------------------------
+  # Poetry Forum 应用服务
+  # ---------------------------
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: poetry-forum-app
+    restart: always
+    ports:
+      - "8080:8080"
+      - "8081:8081"
+    environment:
+      # 数据库配置
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/poetry_society?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+
+      # Redis配置
+      SPRING_REDIS_HOST: redis
+      SPRING_REDIS_PORT: 6379
+      SPRING_REDIS_PASSWORD: redis123
+      SPRING_REDIS_DATABASE: 0
+
+      # 应用配置
+      SPRING_PROFILES_ACTIVE: prod
+      SERVER_PORT: 8080
+
+      # JVM参数
+      JAVA_OPTS: -Xms512m -Xmx1024m -XX:+UseG1GC -XX:MaxGCPauseMillis=200
+
+      # 时区
+      TZ: Asia/Shanghai
+    volumes:
+      # 日志目录
+      - ./logs:/app/logs
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - poetry-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 60s
+
+# ---------------------------
+# 数据卷定义
+# ---------------------------
+volumes:
+  mysql-data:
+    driver: local
+  redis-data:
+    driver: local
+
+# ---------------------------
+# 网络定义
+# ---------------------------
+networks:
+  poetry-network:
+    driver: bridge
+
+# ============================================================
+# 使用说明:
+#
+# 1. 启动所有服务:
+#    docker-compose up -d
+#
+# 2. 查看日志:
+#    docker-compose logs -f app
+#
+# 3. 停止所有服务:
+#    docker-compose down
+#
+# 4. 停止并删除数据:
+#    docker-compose down -v
+#
+# 5. 重新构建并启动:
+#    docker-compose up -d --build
+#
+# 6. 扩展应用服务（多个实例）:
+#    docker-compose up -d --scale app=3
+# ============================================================
